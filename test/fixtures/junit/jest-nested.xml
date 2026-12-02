@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="3" failures="0" errors="0" time="1.2">
+  <!-- jest-junit can nest suites -->
+  <testsuites name="packages/api">
+    <testsuite name="client" tests="2" failures="0" errors="0">
+      <testcase classname="client returns data" name="client returns data" time="0.1"></testcase>
+      <testcase classname="client retries once" name="client retries once" time="0.2"/>
+    </testsuite>
+  </testsuites>
+  <testsuite name="server" tests="1">
+    <testcase classname="server starts" name="server starts" time="0.3">
+      <system-out>listening on 127.0.0.1:0</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>

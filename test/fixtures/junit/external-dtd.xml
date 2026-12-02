@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE testsuite SYSTEM "http://attacker.example.invalid/junit.dtd">
+<testsuite name="dtd"><testcase name="t" classname="x"/></testsuite>

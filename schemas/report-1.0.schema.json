@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jahau/agent-claim-check/schemas/report-1.0.schema.json",
+  "title": "agent-claim-check JSON report, schema 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reportSchemaVersion", "tool", "spec", "git", "criteria", "summary", "threshold", "notes"],
+  "properties": {
+    "reportSchemaVersion": { "const": "1.0" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": { "name": { "const": "agent-claim-check" }, "version": { "type": "string" } }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "task"],
+      "properties": { "schemaVersion": { "const": "1.0" }, "task": { "type": ["string", "null"] } }
+    },
+    "git": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["inspected", "base", "changeCount", "changes"],
+          "properties": {
+            "inspected": { "const": true },
+            "base": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ref", "commit", "mergeBase"],
+              "properties": {
+                "ref": { "type": ["string", "null"], "description": "The requested base ref; null means HEAD." },
+                "commit": {
+                  "type": ["string", "null"],
+                  "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+                  "description": "null when the repository has no commits yet (compared with an empty tree)."
+                },
+                "mergeBase": { "type": "boolean" }
+              }
+            },
+            "changeCount": { "type": "integer", "minimum": 0 },
+            "changes": {
+              "type": "array",
+              "maxItems": 1000,
+              "description": "Sorted by path; at most the first 1000 of changeCount.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "status", "untracked"],
+                "properties": {
+                  "path": { "type": "string" },
+                  "status": { "enum": ["added", "modified", "deleted", "type-changed", "unmerged"] },
+                  "untracked": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["inspected", "reason"],
+          "properties": { "inspected": { "const": false }, "reason": { "type": "string" } }
+        }
+      ]
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "check", "status", "basis", "reason", "evidence"],
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "check": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["file-exists", "file-changed", "file-unchanged", "junit-testcase", "junit-report", "manual"] }
+            },
+            "description": "The check from the claims file with defaults filled in (change: any, minTests: 1, classname: null)."
+          },
+          "status": { "enum": ["verified", "missing", "unverified"] },
+          "basis": { "enum": ["file-system", "git-changes", "junit", "none"] },
+          "reason": { "type": "string" },
+          "evidence": { "type": "array", "items": { "type": "string" }, "maxItems": 21 }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "verified", "missing", "unverified"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "verified": { "type": "integer", "minimum": 0 },
+        "missing": { "type": "integer", "minimum": 0 },
+        "unverified": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "threshold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["failOn", "reached"],
+      "properties": { "failOn": { "enum": ["missing", "unverified", null] }, "reached": { "type": "boolean" } }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } }
+  }
+}

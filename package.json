@@ -1,0 +1,49 @@
+{
+  "name": "agent-claim-check",
+  "version": "0.1.0",
+  "description": "Local-first, read-only CLI that checks coding-task acceptance criteria against observable evidence: Git changes, files and JUnit results.",
+  "license": "MIT",
+  "author": "Jani Hautanen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jahau/agent-claim-check.git"
+  },
+  "homepage": "https://github.com/jahau/agent-claim-check#readme",
+  "bugs": "https://github.com/jahau/agent-claim-check/issues",
+  "keywords": [
+    "ai-agents",
+    "acceptance-criteria",
+    "cli",
+    "code-review",
+    "junit",
+    "git",
+    "verification"
+  ],
+  "type": "module",
+  "bin": {
+    "agent-claim-check": "dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "schemas/",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run build && npm run build:test && node --test \"build-test/test/**/*.test.js\"",
+    "demo": "npm run build && node scripts/demo.mjs",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "ajv": "8.20.0",
+    "typescript": "7.0.2"
+  }
+}

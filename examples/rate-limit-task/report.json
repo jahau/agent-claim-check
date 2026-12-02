@@ -1,0 +1,170 @@
+{
+  "reportSchemaVersion": "1.0",
+  "tool": {
+    "name": "agent-claim-check",
+    "version": "0.1.0"
+  },
+  "spec": {
+    "schemaVersion": "1.0",
+    "task": "Add client-side rate limiting (at most 10 requests per second) to WeatherClient"
+  },
+  "git": {
+    "inspected": true,
+    "base": {
+      "ref": "main",
+      "commit": "2d0cfc56655fbf47c6d8e164e5491bdff12ab90b",
+      "mergeBase": true
+    },
+    "changeCount": 3,
+    "changes": [
+      {
+        "path": "src/client.js",
+        "status": "modified",
+        "untracked": false
+      },
+      {
+        "path": "src/rate-limiter.js",
+        "status": "added",
+        "untracked": false
+      },
+      {
+        "path": "test/rate-limiter.test.js",
+        "status": "added",
+        "untracked": false
+      }
+    ]
+  },
+  "criteria": [
+    {
+      "id": "limiter-module",
+      "description": "A rate limiter module exists",
+      "check": {
+        "type": "file-exists",
+        "path": "src/rate-limiter.js"
+      },
+      "status": "verified",
+      "basis": "file-system",
+      "reason": "src/rate-limiter.js exists",
+      "evidence": []
+    },
+    {
+      "id": "client-uses-limiter",
+      "description": "WeatherClient was changed to use the limiter",
+      "check": {
+        "type": "file-changed",
+        "path": "src/client.js",
+        "change": "modified"
+      },
+      "status": "verified",
+      "basis": "git-changes",
+      "reason": "src/client.js was modified compared with the merge base of HEAD and main (2d0cfc56655f)",
+      "evidence": [
+        "src/client.js: modified"
+      ]
+    },
+    {
+      "id": "existing-tests-untouched",
+      "description": "Existing client tests were not edited to make them pass",
+      "check": {
+        "type": "file-unchanged",
+        "path": "test/client.test.js"
+      },
+      "status": "verified",
+      "basis": "git-changes",
+      "reason": "no changes to test/client.test.js compared with the merge base of HEAD and main (2d0cfc56655f)",
+      "evidence": []
+    },
+    {
+      "id": "burst-allowed",
+      "description": "A burst of 10 requests is allowed",
+      "check": {
+        "type": "junit-testcase",
+        "reports": [
+          "reports/junit.xml"
+        ],
+        "name": "allows a burst of 10 requests",
+        "classname": "RateLimiter"
+      },
+      "status": "verified",
+      "basis": "junit",
+      "reason": "test case \"allows a burst of 10 requests\" in \"RateLimiter\" passed",
+      "evidence": [
+        "reports/junit.xml: \"allows a burst of 10 requests\" in \"RateLimiter\" passed"
+      ]
+    },
+    {
+      "id": "eleventh-rejected",
+      "description": "The 11th request within a second is rejected",
+      "check": {
+        "type": "junit-testcase",
+        "reports": [
+          "reports/junit.xml"
+        ],
+        "name": "rejects the 11th request within a second",
+        "classname": "RateLimiter"
+      },
+      "status": "missing",
+      "basis": "junit",
+      "reason": "test case \"rejects the 11th request within a second\" in \"RateLimiter\" did not pass (1 failed, 0 errored)",
+      "evidence": [
+        "reports/junit.xml: \"rejects the 11th request within a second\" in \"RateLimiter\" failed"
+      ]
+    },
+    {
+      "id": "suite-green",
+      "description": "The whole test suite passes",
+      "check": {
+        "type": "junit-report",
+        "reports": [
+          "reports/junit.xml"
+        ],
+        "minTests": 4
+      },
+      "status": "missing",
+      "basis": "junit",
+      "reason": "1 failed and 0 errored test cases",
+      "evidence": [
+        "reports/junit.xml: 4 test cases: 2 passed, 1 failed, 0 errored, 1 skipped"
+      ]
+    },
+    {
+      "id": "readme-documents-limit",
+      "description": "The README documents the request limit",
+      "check": {
+        "type": "file-changed",
+        "path": "README.md",
+        "change": "any"
+      },
+      "status": "missing",
+      "basis": "git-changes",
+      "reason": "no changes to README.md compared with the merge base of HEAD and main (2d0cfc56655f)",
+      "evidence": []
+    },
+    {
+      "id": "concurrency-reviewed",
+      "description": "Behaviour under concurrent calls was reviewed by a person",
+      "check": {
+        "type": "manual"
+      },
+      "status": "unverified",
+      "basis": "none",
+      "reason": "needs human judgement; agent-claim-check does not verify it",
+      "evidence": []
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "verified": 4,
+    "missing": 3,
+    "unverified": 1
+  },
+  "threshold": {
+    "failOn": "missing",
+    "reached": true
+  },
+  "notes": [
+    "File existence shows that a file is present, not that its content is correct or complete.",
+    "A file change shows that work touched the file, not that the change is correct. Changes are compared with the working tree, including uncommitted and untracked files.",
+    "JUnit results are read from existing report files, which are only as trustworthy as the process that produced them; agent-claim-check never runs tests. Run the tests yourself, for example in CI, to produce the reports."
+  ]
+}

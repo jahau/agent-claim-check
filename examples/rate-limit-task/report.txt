@@ -1,0 +1,32 @@
+agent-claim-check 0.1.0 (claims schema 1.0)
+Task: Add client-side rate limiting (at most 10 requests per second) to WeatherClient
+Git: 3 changed paths in the working tree compared with the merge base of HEAD and main (2d0cfc56655f)
+
+VERIFIED    limiter-module: A rate limiter module exists
+            src/rate-limiter.js exists
+VERIFIED    client-uses-limiter: WeatherClient was changed to use the limiter
+            src/client.js was modified compared with the merge base of HEAD and main (2d0cfc56655f)
+            - src/client.js: modified
+VERIFIED    existing-tests-untouched: Existing client tests were not edited to make them pass
+            no changes to test/client.test.js compared with the merge base of HEAD and main (2d0cfc56655f)
+VERIFIED    burst-allowed: A burst of 10 requests is allowed
+            test case "allows a burst of 10 requests" in "RateLimiter" passed
+            - reports/junit.xml: "allows a burst of 10 requests" in "RateLimiter" passed
+MISSING     eleventh-rejected: The 11th request within a second is rejected
+            test case "rejects the 11th request within a second" in "RateLimiter" did not pass (1 failed, 0 errored)
+            - reports/junit.xml: "rejects the 11th request within a second" in "RateLimiter" failed
+MISSING     suite-green: The whole test suite passes
+            1 failed and 0 errored test cases
+            - reports/junit.xml: 4 test cases: 2 passed, 1 failed, 0 errored, 1 skipped
+MISSING     readme-documents-limit: The README documents the request limit
+            no changes to README.md compared with the merge base of HEAD and main (2d0cfc56655f)
+UNVERIFIED  concurrency-reviewed: Behaviour under concurrent calls was reviewed by a person
+            needs human judgement; agent-claim-check does not verify it
+
+Summary: 8 criteria: 4 verified, 3 missing, 1 unverified
+Threshold: --fail-on missing: reached (exit code 1)
+
+Limits of this evidence:
+- File existence shows that a file is present, not that its content is correct or complete.
+- A file change shows that work touched the file, not that the change is correct. Changes are compared with the working tree, including uncommitted and untracked files.
+- JUnit results are read from existing report files, which are only as trustworthy as the process that produced them; agent-claim-check never runs tests. Run the tests yourself, for example in CI, to produce the reports.

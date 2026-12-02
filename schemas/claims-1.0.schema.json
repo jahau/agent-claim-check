@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jahau/agent-claim-check/schemas/claims-1.0.schema.json",
+  "title": "agent-claim-check claims file, schema 1.0",
+  "description": "Acceptance criteria for a coding task and the observable evidence each one is checked against. agent-claim-check validates the file more strictly than this schema: paths must also be portable (no reserved Windows device names, no segments ending in a dot or space).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "criteria"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": "1.0" },
+    "task": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S" },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "description": "Commit, branch or tag to compare the working tree with. Default: HEAD.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[^-]"
+        },
+        "mergeBase": {
+          "description": "Compare with the merge base of HEAD and base instead of base itself.",
+          "type": "boolean"
+        }
+      },
+      "dependentRequired": { "mergeBase": ["base"] }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/criterion" }
+    }
+  },
+  "$defs": {
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "description", "check"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S" },
+        "check": { "$ref": "#/$defs/check" }
+      }
+    },
+    "path": {
+      "description": "Project-relative path with forward slashes. No absolute paths, '.' or '..' segments, empty segments, backslashes or characters invalid on Windows. A trailing '/' names a directory.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?![A-Za-z]:)(?!/)(?!.*//)(?!(.*/)?\\.\\.?(/|$))[^<>:\"|?*\\\\\\u0000-\\u001f\\u007f-\\u009f]+$"
+    },
+    "filePath": {
+      "allOf": [{ "$ref": "#/$defs/path" }, { "type": "string", "pattern": "[^/]$" }]
+    },
+    "reports": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/filePath" }
+    },
+    "check": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["file-exists", "file-changed", "file-unchanged", "junit-testcase", "junit-report", "manual"] }
+      },
+      "oneOf": [
+        {
+          "description": "The file (or, with a trailing slash, the directory) exists.",
+          "additionalProperties": false,
+          "required": ["type", "path"],
+          "properties": { "type": { "const": "file-exists" }, "path": { "$ref": "#/$defs/path" } }
+        },
+        {
+          "description": "The file, or any file under a directory path ending in '/', changed compared with the base.",
+          "additionalProperties": false,
+          "required": ["type", "path"],
+          "properties": {
+            "type": { "const": "file-changed" },
+            "path": { "$ref": "#/$defs/path" },
+            "change": { "enum": ["any", "added", "modified", "deleted"], "default": "any" }
+          }
+        },
+        {
+          "description": "The file, or every file under a directory path ending in '/', is unchanged compared with the base.",
+          "additionalProperties": false,
+          "required": ["type", "path"],
+          "properties": { "type": { "const": "file-unchanged" }, "path": { "$ref": "#/$defs/path" } }
+        },
+        {
+          "description": "A named test case passed in existing JUnit XML reports.",
+          "additionalProperties": false,
+          "required": ["type", "reports", "name"],
+          "properties": {
+            "type": { "const": "junit-testcase" },
+            "reports": { "$ref": "#/$defs/reports" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 1000, "pattern": "\\S" },
+            "classname": { "type": "string", "minLength": 1, "maxLength": 1000, "pattern": "\\S" }
+          }
+        },
+        {
+          "description": "Existing JUnit XML reports have no failures or errors and at least minTests passing test cases.",
+          "additionalProperties": false,
+          "required": ["type", "reports"],
+          "properties": {
+            "type": { "const": "junit-report" },
+            "reports": { "$ref": "#/$defs/reports" },
+            "minTests": { "type": "integer", "minimum": 0, "maximum": 10000000, "default": 1 }
+          }
+        },
+        {
+          "description": "Needs human judgement. Always reported as unverified.",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": { "type": { "const": "manual" } }
+        }
+      ]
+    }
+  }
+}

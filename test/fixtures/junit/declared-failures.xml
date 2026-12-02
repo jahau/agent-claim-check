@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<testsuite name="trimmed" tests="2" failures="2" errors="0">
+  <testcase name="a" classname="trimmed"/>
+  <testcase name="b" classname="trimmed"/>
+</testsuite>

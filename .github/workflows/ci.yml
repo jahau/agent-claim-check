@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ["22", "24"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install locked dev dependencies (no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Type-check sources and tests
+        run: npm run typecheck
+      - name: Build and test
+        run: npm test
+      - name: Committed demo reports are current (identical on every platform)
+        shell: bash
+        run: |
+          npm run demo
+          git diff --exit-code -- examples/
+      - name: Packed CLI installs and runs
+        shell: bash
+        run: |
+          npm pack --ignore-scripts
+          mkdir -p "$RUNNER_TEMP/smoke"
+          cp agent-claim-check-*.tgz "$RUNNER_TEMP/smoke/"
+          cd "$RUNNER_TEMP/smoke"
+          npm init -y >/dev/null
+          npm install --ignore-scripts --no-audit --no-fund ./agent-claim-check-*.tgz
+          npx --no-install agent-claim-check --version
+          npx --no-install agent-claim-check schema claims >/dev/null
+          set +e
+          npx --no-install agent-claim-check check "$GITHUB_WORKSPACE/examples/rate-limit-task/claims.json" --root "$GITHUB_WORKSPACE"
+          code=$?
+          set -e
+          echo "exit code: $code"
+          test "$code" -eq 0
+
+  ci:
+    name: ci
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All jobs passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for r in $RESULTS; do [ "$r" = "success" ] || exit 1; done

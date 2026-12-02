@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="com.example.RateLimiterTest" time="0.125" tests="5" errors="1" skipped="1" failures="1">
+  <properties>
+    <property name="java.version" value="21.0.5"/>
+  </properties>
+  <testcase name="allowsBurst" classname="com.example.RateLimiterTest" time="0.01"/>
+  <testcase name="rejectsEleventh" classname="com.example.RateLimiterTest" time="0.02">
+    <failure message="expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+	at com.example.RateLimiterTest.rejectsEleventh(RateLimiterTest.java:31)]]></failure>
+  </testcase>
+  <testcase name="refills" classname="com.example.RateLimiterTest" time="0.03">
+    <flakyFailure message="timing" type="java.lang.AssertionError"/>
+  </testcase>
+  <testcase name="concurrent" classname="com.example.RateLimiterTest" time="0">
+    <skipped message="disabled on CI"/>
+  </testcase>
+  <testcase name="loadsConfig" classname="com.example.RateLimiterTest" time="0.04">
+    <error message="API_TOKEN=supersecret123 not accepted" type="java.lang.IllegalStateException">java.lang.IllegalStateException: API_TOKEN=supersecret123 not accepted</error>
+    <system-out><![CDATA[Connecting with token supersecret123]]></system-out>
+  </testcase>
+</testsuite>

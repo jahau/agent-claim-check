@@ -1,0 +1,5 @@
+# LF everywhere so reports and hashes are identical on every platform.
+* text=auto eol=lf
+*.png binary
+# Fixtures keep their exact bytes (CRLF, BOM, malformed input).
+test/fixtures/** -text -diff

@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE testsuite [ <!ENTITY secret SYSTEM "file:///etc/passwd"> ]>
+<testsuite name="xxe"><testcase name="&secret;" classname="x"/></testsuite>

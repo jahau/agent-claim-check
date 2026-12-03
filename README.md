@@ -1,5 +1,9 @@
 # agent-claim-check
 
+[![CI](https://github.com/jahau/agent-claim-check/actions/workflows/ci.yml/badge.svg)](https://github.com/jahau/agent-claim-check/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/jahau/agent-claim-check)](https://github.com/jahau/agent-claim-check/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 `agent-claim-check` checks a coding task's acceptance criteria against evidence you can observe:
 Git changes, project files and existing JUnit XML test results. It is meant for the moment a coding
 agent (or a person) says "done": instead of trusting the claim, you list what "done" means in a

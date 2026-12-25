@@ -42,8 +42,8 @@
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "@types/node": "22.20.7",
+    "@types/node": "22.20.8",
     "ajv": "8.20.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }
